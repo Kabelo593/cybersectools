@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberSecTools - Kabelo</title>
+<style>
+body{font-family:Arial;background:#0f0f0f;color:white;padding:15px;max-width:600px;margin:auto}
+h1{color:#00ff88;text-align:center}
+.box{background:#1e1e1e;padding:20px;border-radius:12px;margin-top:20px}
+input{width:100%;padding:12px;border-radius:8px;border:none;margin:10px 0;box-sizing:border-box}
+button{width:100%;padding:12px;background:#00ff88;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
+#password{font-size:20px;text-align:center;background:#111;padding:15px;border-radius:8px;margin:10px 0;word-break:break-all}
+</style>
+</head>
+<body>
+<h1>CyberSecTools</h1>
+<p style="text-align:center;">Free tools by Kabelo - Stay safe online</p>
+
+<div class="box">
+<h2 style="color:#00ff88;">1. Password Generator</h2>
+<div id="password">Click Generate</div>
+<button onclick="genPass()">Generate Strong Password</button>
+</div>
+
+<div class="box">
+<h2 style="color:#00ff88;">2. Phishing Link Scanner</h2>
+<p>Paste a link to check if it looks like a scam.</p>
+<input id="urlInput" placeholder="Paste link here - e.g. https://fnb.co.za">
+<button onclick="scanUrl()">Scan Link</button>
+<div id="scanResult" style="margin-top:15px;"></div>
+</div>
+
+<script>
+function genPass(){
+  let chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
+  let p=""; for(let i=0;i<16;i++){p+=chars[Math.floor(Math.random()*chars.length)]}
+  document.getElementById('password').innerText=p;
+}
+function scanUrl(){
+  let url=document.getElementById('urlInput').value.toLowerCase().trim();
+  let result=document.getElementById('scanResult');
+  if(!url){result.innerHTML='Please paste a link first.';return}
+  let score=0; let warnings=[];
+  if(url.startsWith('http://')){score+=30;warnings.push('Uses http, not secure https')}
+  if(url.includes('@')){score+=30;warnings.push('Contains @ - trick to hide real site')}
+  if(url.match(/\d+\.\d+\.\d+\.\d+/)){score+=40;warnings.push('Uses IP address instead of name - very suspicious')}
+  if((url.match(/-/g)||[]).length>=3){score+=20;warnings.push('Too many dashes - often fake')}
+  if(url.length>75){score+=15;warnings.push('Very long link - often hides scam')}
+  if(url.includes('login')||url.includes('verify')||url.includes('secure')){score+=20;warnings.push('Uses urgent words like login / verify / secure')}
+  if(url.includes('fnb-')||url.includes('capitec-')||url.includes('sars-')||url.includes('paypal-')){score+=30;warnings.push('Uses bank name with dash - banks never do this')}
+  let color='#00ff88'; let verdict='Looks Safe';
+  if(score>=30&&score<60){color='orange';verdict='Suspicious - Be Careful'}
+  if(score>=60){color='red';verdict='DANGER - Likely Phishing! Do NOT click'}
+  result.innerHTML=`<div style="border-left:4px solid ${color};padding:10px;background:#111;"><b style="color:${color};font-size:18px;">${verdict}</b><br>Risk Score: ${score}/100<br><br>${warnings.length?warnings.join('<br>'):'No obvious scam signs found.'}</div>`;
+}
+</script>
+</body>
+</html>
